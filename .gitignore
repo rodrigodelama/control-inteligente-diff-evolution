@@ -1,0 +1,33 @@
+# macOS
+.DS_Store
+.AppleDouble
+.LSOverride
+Icon
+._*
+.DocumentRevisions-V100
+.fseventsd
+.Spotlight-V100
+.TemporaryItems
+.Trashes
+.VolumeIcon.icns
+.com.apple.timemachine.donotpresent
+
+# MATLAB / Simulink
+*.asv
+*.m~
+*.slx.autosave
+*.slx.r*
+*.mdl.autosave
+*.mdl.r*
+*.slxc
+*.slxp
+*.mex*
+*.p
+*.prj.bak
+slprj/
+codegen/
+scc_*/
+_cgxe/
+_sfprj/
+matlab_crash_dump.*
+*.fig.bak
