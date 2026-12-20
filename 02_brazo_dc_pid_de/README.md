@@ -1,5 +1,7 @@
 # Control PID de un brazo robótico de 1 GDL con motor DC usando Differential Evolution
 
+[![Open in MATLAB Online](https://www.mathworks.com/images/responsive/global/open-in-matlab-online.svg)](https://matlab.mathworks.com/open/github/v1?repo=rodrigodelama/control-inteligente-diff-evolution&file=02_brazo_dc_pid_de/run_brazo_dc_de.m)
+
 Proyecto principal para la asignatura **Control Inteligente** (Máster en Robótica y Automatización). Optimiza las ganancias de un controlador PID paralelo con filtro derivativo y anti-windup mediante el algoritmo `devec3.m` (Storn & Price) proporcionado por el profesor, **sin modificarlo**.
 
 ---

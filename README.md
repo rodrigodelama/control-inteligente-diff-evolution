@@ -1,5 +1,7 @@
 # Control Inteligente — Sintonización de PID con Differential Evolution
 
+[![Open in MATLAB Online](https://www.mathworks.com/images/responsive/global/open-in-matlab-online.svg)](https://matlab.mathworks.com/open/github/v1?repo=rodrigodelama/control-inteligente-diff-evolution)
+
 Repositorio del proyecto de la asignatura **Control Inteligente** (Máster en Robótica y Automatización). Contiene dos implementaciones completas e independientes en **MATLAB + Simulink** utilizando el algoritmo [`devec3.m`](examples/PID3_Diff_Evol/devec3.m) proporcionado por el profesor **sin modificarlo**.
 
 ---
@@ -7,7 +9,7 @@ Repositorio del proyecto de la asignatura **Control Inteligente** (Máster en Ro
 ## Estructura del repositorio
 
 ```text
-control-inteligente-de/
+control-inteligente-diff-evolution/
 ├── 02_brazo_dc_pid_de/     # [PRINCIPAL] Brazo robótico 1 GDL con motor DC bajo gravedad
 ├── 01_watertank_pid_de/    # [RESPALDO]  Tanque de agua no lineal (MathWorks watertank)
 └── examples/               # Archivos originales del profesor y memoria de ejemplo (intactos)
@@ -48,6 +50,8 @@ run_watertank_oficial_de  % Opcional: requiere Simulink Control Design
 ```
 
 > **Consejo:** ambos scripts principales incluyen la bandera `use_simulink = true;` al inicio. Si quieres ejecutar pruebas rápidas en MATLAB puro sin invocar Simulink en cada iteración de DE, cámbiala a `use_simulink = false;`.
+>
+> **Nota (MATLAB Online):** el botón *Open in MATLAB Online* funciona con repositorios públicos. Mientras el repositorio sea privado, clónalo desde MATLAB Online en *Home → New → Project → From Git*.
 
 ---
 
