@@ -35,9 +35,13 @@ $$A \frac{dH}{dt} = b V - a \sqrt{H} - q_{\text{fuga}}, \qquad V \in [0,\; 5]\te
 | `sim_watertank_ode.m` | Simulador equivalente en MATLAB puro (`ode45`). |
 | `calcular_metricas.m` | Calcula `IAE`, `ITAE`, `ISE`, energía `E_u`, `OS%`, `Ts` y `ess`. |
 | `tracklsq_watertank.m` | Función de coste compatible con `devec3` con registro de convergencia. |
-| `run_watertank_de.m` | Script principal: valida Simulink vs `ode45`, compara 5 controladores, prueba fuga y exporta figuras. |
-| `comparar_estrategias_de.m` | Compara `DE/best/1/bin` (6), `DE/rand/1/bin` (7) y `DE/rand-to-best/1/bin` (8). |
-| `run_watertank_oficial_de.m` | Script opcional que opera sobre una copia del modelo oficial `watertank` (si *Simulink Control Design* está instalado). |
+| `run_watertank_de.m` | **Etapa 1**: valida Simulink vs `ode45`, compara 5 controladores, prueba fuga y exporta `01`–`03`. |
+| `comparar_estrategias_de.m` | Comparativa básica de estrategias `6`, `7` y `8` de `devec3`. |
+| `run_watertank_oficial_de.m` | Script opcional sobre el modelo oficial `watertank` (si *Simulink Control Design* está instalado). |
+| `sim_watertank_ext.m` | Simulador `ode45` extendido con rizado de sensor opcional y cálculo de `TV(u)`. |
+| `tracklsq_watertank_exp2.m` | Función de coste suavizada (`IAE + 0.08·E_u + 0.12·TV + 80·OS`) para `PID_TV` (3D) y `PI_TV` (2D). |
+| `exp2_refinamiento_watertank.m` | **Etapa 2** (aislado): diagnostica y elimina el *chattering* de la bomba, baseline justo (`wc = 0.4`) y `PI` vs `PID`. |
+| `exp3_ypea_benchmark_watertank.m` | **Etapa 3** (aislado): benchmark YPEA v2 (`devec3`, `DE`, `L-SHADE`, `PSO`, `GA`, `TLBO`, `CMA-ES`) + Pareto `NSGA-II`. |
 
 ---
 
@@ -45,17 +49,18 @@ $$A \frac{dH}{dt} = b V - a \sqrt{H} - q_{\text{fuga}}, \qquad V \in [0,\; 5]\te
 
 ```matlab
 cd 01_watertank_pid_de
-run_watertank_de
+run_watertank_de               % Etapa 1 (resultados ya generados)
+exp2_refinamiento_watertank    % Etapa 2: eliminacion de chattering y PI vs PID
+exp3_ypea_benchmark_watertank  % Etapa 3: YPEA v2 (7 algoritmos, 5 semillas) + NSGA-II
 ```
 
 Opcionalmente:
 ```matlab
-comparar_estrategias_de     % Compara estrategias de DE
-run_watertank_oficial_de    % Solo si tienes Simulink Control Design
+run_watertank_oficial_de       % Solo si tienes Simulink Control Design
 ```
 
+- **Aislamiento total**: `exp2_*` y `exp3_*` guardan resultados propios (`resultados_exp*.mat` y `figuras/exp*`) sin modificar `resultados_watertank.mat` ni `watertank_de.slx`.
 - **Figuras generadas** en `figuras/`:
-  - `01_respuesta_nominal.png`: seguimiento del nivel $H(t)$ en $1 \to 10 \to 18 \to 5\text{ m}$ y tensión de bomba $V(t)$.
-  - `02_convergencia_de.png`: evolución del mejor coste por generación (`IAE`, `ITAE`, `MULTI`).
-  - `03_robustez_fuga.png`: prueba ante fuga externa ($q = 2\text{ m}^3/\text{s}$ en $t \in [90, 110]$ s) y válvula de salida un 25 % más abierta.
-  - `04_comparativa_estrategias_de.png`: convergencia entre estrategias de DE.
+  - Etapa 1: `01_respuesta_nominal.png`, `02_convergencia_de.png`, `03_robustez_fuga.png`.
+  - Etapa 2: `exp2_01_eliminacion_chattering.png`, `exp2_02_robustez_refinada.png`.
+  - Etapa 3: `exp3_01_ypea_convergencia_nfe.png`, `exp3_02_ypea_boxplot_estadistico.png`, `exp3_03_ypea_pareto_nsga2.png`.

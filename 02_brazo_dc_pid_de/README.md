@@ -43,8 +43,13 @@ donde $\theta = 0$ corresponde al brazo colgando hacia abajo, $\theta = 90^\circ
 | `sim_brazo_dc_ode.m` | Simulador equivalente en MATLAB puro (`ode45`) para ejecución rápida o sin Simulink. |
 | `calcular_metricas.m` | Calcula `IAE`, `ITAE`, `ISE`, energía `E_u`, sobreoscilación `OS%`, `Ts` y `ess`. |
 | `tracklsq_brazo_dc.m` | Función de coste compatible con `devec3` con registro de convergencia (`'reset'`/`'history'`). |
-| `run_brazo_dc_de.m` | Script principal: valida Simulink vs `ode45`, optimiza 3 costes, prueba robustez y exporta 4 figuras. |
-| `comparar_estrategias_de.m` | Compara `DE/best/1/bin` (6), `DE/rand/1/bin` (7) y `DE/rand-to-best/1/bin` (8). |
+| `run_brazo_dc_de.m` | **Etapa 1**: valida Simulink vs `ode45`, optimiza 3 costes, prueba robustez y exporta `01`–`04`. |
+| `comparar_estrategias_de.m` | Comparativa básica de estrategias `6`, `7` y `8` de `devec3`. |
+| `sim_brazo_dc_ext.m` | Simulador `ode45` extendido para `PID`, `PID_N` (4D), `PID_GFF` (4D) y `TV(u)`. |
+| `tracklsq_brazo_exp2.m` | Función de coste suavizada (`IAE + 0.0015·E_u + 0.008·TV + 8·OS`) para `devec3`. |
+| `exp2_refinamiento_control_brazo.m` | **Etapa 2** (aislado): reduce *ringing* con `TV(u)`, optimiza `N` y feedforward gravitatorio $k_{\text{ff}}\sin\theta$. |
+| `exp3_ypea_benchmark_brazo.m` | **Etapa 3** (aislado): benchmark YPEA v2 (`devec3`, `DE`, `L-SHADE`, `PSO`, `GA`, `TLBO`, `CMA-ES`) + Pareto `NSGA-II`. |
+| `exp4_sensibilidad_de_brazo.m` | **Etapa 4** (aislado): mapa de calor `F × CR` y comparativa de estrategias binomiales `6..10`. |
 
 ---
 
@@ -52,23 +57,19 @@ donde $\theta = 0$ corresponde al brazo colgando hacia abajo, $\theta = 90^\circ
 
 ```matlab
 cd 02_brazo_dc_pid_de
-run_brazo_dc_de
+run_brazo_dc_de                  % Etapa 1 (resultados ya generados)
+exp2_refinamiento_control_brazo  % Etapa 2: TV(u), filtro N y feedforward gravitatorio
+exp3_ypea_benchmark_brazo        % Etapa 3: YPEA v2 (7 algoritmos, 5 semillas) + NSGA-II
+exp4_sensibilidad_de_brazo       % Etapa 4: sensibilidad F x CR y estrategias 6..10
 ```
 
-Opcionalmente, para comparar estrategias de Differential Evolution:
-
-```matlab
-comparar_estrategias_de
-```
-
-- **Modo dual**: en `run_brazo_dc_de.m` puedes cambiar `use_simulink = true;` (por defecto, ejecuta `brazo_dc_de.slx`) a `false` (usa `sim_brazo_dc_ode.m` mucho más rápido).
-- **Sin dependencias extra**: solo requiere MATLAB y Simulink base. Si *Control System Toolbox* está instalado usa `pidtune` para el PID linealizado base; si no, usa un respaldo analítico equivalente.
+- **Aislamiento total**: los scripts `exp2_*`, `exp3_*` y `exp4_*` guardan resultados y figuras propios (`resultados_exp*.mat` y `figuras/exp*`) sin modificar `resultados_brazo_dc.mat` ni `brazo_dc_de.slx`.
+- **Sin dependencias extra**: solo requiere MATLAB y Simulink base (YPEA v2.2.0 MIT incluido en `../third_party/ypea/`).
 - **Figuras generadas** en `figuras/`:
-  - `01_respuesta_nominal.png`: seguimiento angular y señal de control con saturación ±24 V.
-  - `02_convergencia_de.png`: evolución del mejor coste por generación (`IAE`, `ITAE`, `MULTI`).
-  - `03_robustez_carga_perturbacion.png`: prueba con +50 % de carga y perturbación externa $\tau_d = 0.6$ N·m en $t \in [6, 7.5]$ s.
-  - `04_trayectoria_brazo_2d.png`: instantáneas 2D del brazo a lo largo de $0^\circ \to 90^\circ \to 180^\circ \to 45^\circ$.
-  - `05_comparativa_estrategias_de.png`: convergencia entre estrategias de DE.
+  - Etapa 1: `01_respuesta_nominal.png`, `02_convergencia_de.png`, `03_robustez_carga_perturbacion.png`, `04_trayectoria_brazo_2d.png`.
+  - Etapa 2: `exp2_01_suavizado_y_feedforward.png`, `exp2_02_robustez_refinada.png`.
+  - Etapa 3: `exp3_01_ypea_convergencia_nfe.png`, `exp3_02_ypea_boxplot_estadistico.png`, `exp3_03_ypea_pareto_nsga2.png`.
+  - Etapa 4: `exp4_01_heatmap_F_CR.png`, `exp4_02_estrategias_devec3.png`.
 
 ---
 
